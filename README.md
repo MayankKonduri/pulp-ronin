@@ -14,7 +14,19 @@ every fruit, the wooden cutting board, the juice, the paper-lantern lives, the m
 
 ---
 
-## Quick start
+## Download and play (Windows)
+
+**[Download Pulp Ronin for Windows](https://github.com/MayankKonduri/ECE_422C_Recitation/releases/latest)**. Nothing else is needed;
+Java is bundled inside.
+
+1. On the release page, under **Assets**, download `Pulp-Ronin-…-Windows-x64.zip`.
+2. Right-click the zip and choose **Extract All**.
+3. Open the **Pulp Ronin** folder and double-click **Pulp Ronin.exe**.
+
+If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the app
+isn't code-signed, not because anything is wrong. On macOS or Linux, or to change the code, build from source below.
+
+## Quick start (build from source)
 
 You need **Java 17 or newer** and nothing else: no Maven, no JavaFX. The project includes the Maven Wrapper,
 which downloads Maven, and Maven then downloads the right JavaFX for your operating system.
