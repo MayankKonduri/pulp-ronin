@@ -185,6 +185,11 @@ public final class PulpRoninApp extends Application {
             case Q: game.quitToMenu(); break;
             case M: game.toggleMute(); break;
             case F11: stage.setFullScreen(!stage.isFullScreen()); break;
+            case F:
+                // Ctrl+Cmd+F is the standard macOS full-screen shortcut (F11 is taken by the system there).
+                if (e.isMetaDown() && e.isControlDown()) stage.setFullScreen(!stage.isFullScreen());
+                else return;
+                break;
             case F3: game.toggleFps(); break;
             case F2: screenshot(); break;
             case DIGIT1: case NUMPAD1: game.pickMode(GameMode.CLASSIC); break;
