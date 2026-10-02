@@ -25,6 +25,7 @@ import pulpronin.core.GameMode;
 import pulpronin.core.HighScores;
 import pulpronin.dev.Benchmark;
 import pulpronin.dev.CaptureMode;
+import pulpronin.dev.IconExport;
 import pulpronin.gfx.Fonts;
 import pulpronin.gfx.PngWriter;
 import pulpronin.gfx.TextFx;
@@ -74,11 +75,13 @@ public final class PulpRoninApp extends Application {
         stage.show();
 
         List<String> args = getParameters().getRaw();
-        Path capture = null;
+        Path capture = null, icons = null;
         for (int i = 0; i < args.size() - 1; i++) {
             if (args.get(i).equals("--capture")) capture = Paths.get(args.get(i + 1));
+            if (args.get(i).equals("--export-icons")) icons = Paths.get(args.get(i + 1));
         }
         final Path captureDir = capture;
+        final Path iconDir = icons;
         final boolean benchmark = args.contains("--benchmark");
 
         // Sharper board on large / HiDPI screens, capped for memory.
@@ -102,6 +105,16 @@ public final class PulpRoninApp extends Application {
 
         loader.start(boardScale, assets -> {
             loading.stop();
+            if (iconDir != null) {
+                try {
+                    IconExport.export(assets, iconDir);
+                    System.out.println("Icons written to " + iconDir.toAbsolutePath());
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                Platform.exit();
+                return;
+            }
             stage.getIcons().setAll(assets.icons);
             assets.audio.start();
             audioShutdown = assets.audio::shutdown;

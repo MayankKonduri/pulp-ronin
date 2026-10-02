@@ -14,38 +14,52 @@ every fruit, the wooden cutting board, the juice, the paper-lantern lives, the m
 
 ---
 
-## Build and run
+## Quick start
 
-### 1. Install a JDK (17 or newer)
+You need **Java 17 or newer** and nothing else: no Maven, no JavaFX. The project includes the Maven Wrapper,
+which downloads Maven, and Maven then downloads the right JavaFX for your operating system.
 
-You only need a Java Development Kit. You do **not** need to install Maven or JavaFX: the included
-Maven Wrapper downloads Maven, and Maven downloads the right JavaFX build for your operating system.
+| | Windows | macOS / Linux |
+|---|---|---|
+| Play | `.\mvnw.cmd javafx:run` | `./mvnw javafx:run` |
+| Build a double-click app | `.\mvnw.cmd package -Papp` | `./mvnw package -Papp` |
 
-Check your Java version:
+The step-by-step version is below.
+
+## Build and run, step by step
+
+### 1. Install Java 17 or newer
+
+Open a terminal (on Windows, **PowerShell**; on macOS, **Terminal**) and check your version:
 
 ```bash
 java -version
 ```
 
-It must report version 17 or higher. If it doesn't, install a JDK (for example
-[Eclipse Temurin](https://adoptium.net/)) and make sure `JAVA_HOME` points to it, or that `java` is on your `PATH`.
+If it says `17` or higher, skip to step 2. Otherwise (or if `java` is not recognized), install the free
+**Eclipse Temurin JDK** from [adoptium.net](https://adoptium.net/). On Windows, keep the installer's
+**"Add to PATH"** option selected. Close and reopen the terminal afterwards and run `java -version` again.
 
-### 2. Get the code
+### 2. Download the game
+
+Either click the green **Code** button on this GitHub page, choose **Download ZIP**, and unzip it, or use git:
 
 ```bash
 git clone https://github.com/MayankKonduri/ECE_422C_Recitation.git
 ```
 
+### 3. Open a terminal in the game folder
+
+* **Windows:** open the unzipped folder (the one containing `pom.xml`) in File Explorer, click the address bar,
+  type `powershell` and press Enter.
+* **macOS / Linux:** in Terminal, type `cd ` (with a space), drag the folder onto the window, and press Enter.
+
+### 4. Run it
+
+**Windows** (PowerShell or Command Prompt):
+
 ```bash
-cd ECE_422C_Recitation
-```
-
-### 3. Run the game
-
-**Windows (Command Prompt or PowerShell):**
-
-```bash
-mvnw.cmd javafx:run
+.\mvnw.cmd javafx:run
 ```
 
 **macOS / Linux:**
@@ -54,22 +68,41 @@ mvnw.cmd javafx:run
 ./mvnw javafx:run
 ```
 
-The first run takes a minute while Maven and JavaFX are downloaded into `~/.m2`. Later runs start in a few
-seconds. If you already have Maven installed you can use `mvn javafx:run` instead.
+The first run takes a minute or two and prints a lot of download messages while Maven and JavaFX are fetched
+(only once). Then the game window opens. Later runs start in a few seconds.
 
-> On macOS/Linux, if you see `permission denied`, make the wrapper executable once with `chmod +x mvnw`.
+> * On Windows the leading `.\` is required in PowerShell.
+> * On macOS/Linux, if you see `permission denied`, run `chmod +x mvnw` once.
+> * Already have Maven installed? `mvn javafx:run` works too.
 
-### Optional: build a standalone jar
+## Make a double-click app (no terminal needed afterwards)
+
+From the same terminal, run:
 
 ```bash
-mvnw.cmd package
+.\mvnw.cmd package -Papp
 ```
 
-(or `./mvnw package` on macOS/Linux) produces `target/pulp-ronin-all.jar`, which bundles JavaFX for the operating
-system you built it on. Run it with:
+(`./mvnw package -Papp` on macOS/Linux). This uses the `jpackage` tool that comes with the JDK to build a native
+app with its own Java runtime bundled inside, in `target/dist/`:
+
+| OS | Result | To launch it |
+|---|---|---|
+| Windows | `target\dist\Pulp Ronin\Pulp Ronin.exe` | Double-click it. For a desktop icon: right-click the `.exe` → **Show more options** → **Send to** → **Desktop (create shortcut)**. |
+| macOS | `target/dist/Pulp Ronin.app` | Drag it into Applications. The first time, right-click → **Open** (the app is not signed by Apple). |
+| Linux | `target/dist/Pulp Ronin/bin/Pulp Ronin` | Run that file. |
+
+The whole `Pulp Ronin` folder (or `.app`) is self-contained: you can zip it and give it to friends, and they can
+play **without installing Java**. Build it on the same operating system your friends use; a Windows build only
+runs on Windows. Keep the whole folder together, because the `.exe` needs the `app` and `runtime` folders next to it.
+
+### Optional: a single runnable jar
+
+`.\mvnw.cmd package` (or `./mvnw package`) also produces `target/app/pulp-ronin-all.jar`, which bundles JavaFX for
+the operating system you built it on. Anyone with Java 17+ can run it with:
 
 ```bash
-java -jar target/pulp-ronin-all.jar
+java -jar target/app/pulp-ronin-all.jar
 ```
 
 JavaFX prints a harmless `Unsupported JavaFX configuration` warning when started from a single jar; you can
@@ -172,7 +205,8 @@ src/main/java/pulpronin/
 │                         Fonts, TextFx, PngWriter
 ├── audio/                AudioEngine (real-time mixer + reverb), Synth (DSP), SoundBank, GameAudio
 ├── ui/                   Hud, MenuScreen, GameOverScreen, TitleArt, SliceRing (sliceable menu buttons)
-└── dev/                  Developer tools: Autopilot, CaptureMode, Benchmark
+└── dev/                  Developer tools: Autopilot, CaptureMode, Benchmark, IconExport
+packaging/                App icons (generated by the game) used by the double-click app build
 ```
 
 ### Procedural textures
@@ -221,23 +255,33 @@ device is available the game simply runs silently.
 These launch modes are handy for checking visuals and performance without playing:
 
 ```bash
-mvnw.cmd javafx:run "-Djavafx.args=--capture shots"
+.\mvnw.cmd javafx:run "-Djavafx.args=--capture shots"
 ```
 
 An autopilot plays a scripted session and saves screenshots (plus a sprite sheet of every fruit) into `shots/`.
 
 ```bash
-mvnw.cmd javafx:run "-Djavafx.args=--benchmark"
+.\mvnw.cmd javafx:run "-Djavafx.args=--benchmark"
 ```
 
 The autopilot plays Classic for 25 seconds and prints frame-rate and CPU-time statistics.
 
-On macOS/Linux use `./mvnw javafx:run -Djavafx.args="--benchmark"`. Developer runs keep their scores in a temporary file, so they never touch your real high scores.
+```bash
+.\mvnw.cmd javafx:run "-Djavafx.args=--export-icons packaging"
+```
+
+Re-renders the app icon into `packaging/` as `.ico` (Windows), `.icns` (macOS) and `.png` (Linux); the
+double-click app build uses these files.
+
+On macOS/Linux write `./mvnw javafx:run -Djavafx.args="--benchmark"` (and so on). Developer runs keep their scores in
+a temporary file, so they never touch your real high scores.
 
 ---
 
 ## Troubleshooting
 
+* **`'mvnw.cmd' is not recognized`** – You are in PowerShell; type `.\mvnw.cmd`, or you are not in the game folder
+  (the one containing `pom.xml`).
 * **`JAVA_HOME is not defined correctly`** – Set `JAVA_HOME` to your JDK folder (the one containing `bin/java`).
 * **`release version 17 not supported` / `invalid target release`** – Your JDK is older than 17; install a newer
   one.
