@@ -39,7 +39,7 @@ The game window opens. To play again later, press `Cmd` + `Space` and type **Pul
 2. Paste this line and press `Enter`:
 
 ```powershell
-curl.exe -fL -o "$env:TEMP\pulp-ronin.zip" "https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade/releases/download/v1.0.0/Pulp-Ronin-1.0.0-Windows-x64.zip"; New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs" | Out-Null; tar -xf "$env:TEMP\pulp-ronin.zip" -C "$env:LOCALAPPDATA\Programs"; $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pulp Ronin.lnk"); $s.TargetPath = "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"; $s.Save(); & "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"
+curl.exe -fL -o "$env:TEMP\pulp-ronin.zip" "https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade/releases/download/v1.0.0/Pulp-Ronin-1.0.0-Windows-x64.zip"; New-Item -ItemType Directory -Force "$env:LOCALAPPDATA\Programs" | Out-Null; Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Programs\Pulp Ronin" -ErrorAction SilentlyContinue; tar -xf "$env:TEMP\pulp-ronin.zip" -C "$env:LOCALAPPDATA\Programs"; $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pulp Ronin.lnk"); $s.TargetPath = "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"; $s.Save(); & "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"
 ```
 
 The game window opens. To play again later, open the Start menu and type **Pulp Ronin**.
