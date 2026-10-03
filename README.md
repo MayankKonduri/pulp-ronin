@@ -14,111 +14,115 @@ every fruit, the wooden cutting board, the juice, the paper-lantern lives, the m
 
 ---
 
-## Download and play (Windows)
+## Play it in one minute
 
-**[Download Pulp Ronin for Windows](https://github.com/MayankKonduri/ECE_422C_Recitation/releases/latest)**. Nothing else is needed;
-Java is bundled inside.
+Copy **one line**, paste it, press Enter. It downloads the game (about 33 MB), installs it in your user folder and
+starts it. Java is bundled inside, so nothing else is needed.
 
-1. On the release page, under **Assets**, download `Pulp-Ronin-…-Windows-x64.zip`.
-2. Right-click the zip and choose **Extract All**.
-3. Open the **Pulp Ronin** folder and double-click **Pulp Ronin.exe**.
+### Mac (Apple Silicon or Intel)
 
-If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the app
-isn't code-signed, not because anything is wrong. On macOS or Linux, or to change the code, build from source below.
-
-## Quick start (build from source)
-
-You need **Java 17 or newer** and nothing else: no Maven, no JavaFX. The project includes the Maven Wrapper,
-which downloads Maven, and Maven then downloads the right JavaFX for your operating system.
-
-| | Windows | macOS / Linux |
-|---|---|---|
-| Play | `.\mvnw.cmd javafx:run` | `./mvnw javafx:run` |
-| Build a double-click app | `.\mvnw.cmd package -Papp` | `./mvnw package -Papp` |
-
-The step-by-step version is below.
-
-## Build and run, step by step
-
-### 1. Install Java 17 or newer
-
-Open a terminal (on Windows, **PowerShell**; on macOS, **Terminal**) and check your version:
+1. Open **Terminal**: press `Cmd` + `Space`, type `Terminal`, press `Enter`.
+2. Paste this line and press `Enter`:
 
 ```bash
-java -version
+curl -fL -o /tmp/pulp-ronin.zip "https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade/releases/download/v1.0.0/Pulp-Ronin-1.0.0-macOS-$([ "$(uname -m)" = arm64 ] && echo AppleSilicon || echo Intel).zip" && ditto -x -k /tmp/pulp-ronin.zip ~/Applications && open ~/Applications/"Pulp Ronin.app"
 ```
 
-If it says `17` or higher, skip to step 2. Otherwise (or if `java` is not recognized), install the free
-**Eclipse Temurin JDK** from [adoptium.net](https://adoptium.net/). On Windows, keep the installer's
-**"Add to PATH"** option selected. Close and reopen the terminal afterwards and run `java -version` again.
+The game window opens. To play again later, press `Cmd` + `Space` and type **Pulp Ronin**.
 
-### 2. Download the game
+### Windows 10 / 11
 
-Either click the green **Code** button on this GitHub page, choose **Download ZIP**, and unzip it, or use git:
+1. Open **PowerShell**: press the `Start` key, type `PowerShell`, press `Enter`.
+2. Paste this line and press `Enter`:
+
+```powershell
+curl.exe -fL -o "$env:TEMP\pulp-ronin.zip" "https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade/releases/download/v1.0.0/Pulp-Ronin-1.0.0-Windows-x64.zip"; tar -xf "$env:TEMP\pulp-ronin.zip" -C "$env:LOCALAPPDATA\Programs"; $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pulp Ronin.lnk"); $s.TargetPath = "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"; $s.Save(); & "$env:LOCALAPPDATA\Programs\Pulp Ronin\Pulp Ronin.exe"
+```
+
+The game window opens. To play again later, open the Start menu and type **Pulp Ronin**.
+
+<details>
+<summary><b>Prefer to download by clicking instead?</b></summary>
+
+Go to the **[latest release](https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade/releases/latest)**
+and download the zip for your computer under **Assets**:
+
+| Computer | File |
+|---|---|
+| Windows | `Pulp-Ronin-1.0.0-Windows-x64.zip` |
+| Mac with Apple Silicon (M1, M2, M3, M4…; Apple menu → **About This Mac** shows "Chip: Apple") | `Pulp-Ronin-1.0.0-macOS-AppleSilicon.zip` |
+| Mac with an Intel processor | `Pulp-Ronin-1.0.0-macOS-Intel.zip` |
+
+* **Windows:** right-click the zip → **Extract All**, open the **Pulp Ronin** folder, double-click
+  **Pulp Ronin.exe**. If you see "Windows protected your PC", click **More info** → **Run anyway**.
+* **Mac:** double-click the zip, then drag **Pulp Ronin** into **Applications** and open it. Because the app is not
+  from the App Store, macOS blocks the first launch: click **Done**, open **System Settings → Privacy & Security**,
+  scroll down, click **Open Anyway** next to "Pulp Ronin", and confirm. After that it opens normally.
+
+These warnings only appear for files downloaded through a web browser. The one-line commands above avoid them.
+
+</details>
+
+---
+
+## Run from source (graders and developers)
+
+This compiles and runs the Java code itself. You need **Java 17 or newer** (check with `java -version`) and nothing
+else: the project includes the Maven Wrapper, which fetches Maven and the right JavaFX for your system.
+
+**Mac / Linux** (in Terminal):
 
 ```bash
-git clone https://github.com/MayankKonduri/ECE_422C_Recitation.git
+git clone https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade.git && cd Pulp-Ronin-The-Way-of-the-Juicy-Blade && ./mvnw javafx:run
 ```
 
-### 3. Open a terminal in the game folder
+**Windows** (in PowerShell):
 
-* **Windows:** open the unzipped folder (the one containing `pom.xml`) in File Explorer, click the address bar,
-  type `powershell` and press Enter.
-* **macOS / Linux:** in Terminal, type `cd ` (with a space), drag the folder onto the window, and press Enter.
+```powershell
+git clone https://github.com/MayankKonduri/Pulp-Ronin-The-Way-of-the-Juicy-Blade.git; cd Pulp-Ronin-The-Way-of-the-Juicy-Blade; .\mvnw.cmd javafx:run
+```
 
-### 4. Run it
+The first run prints download messages for a minute or two (only once), then the game window opens. To run it again
+later, open a terminal in that folder and run `./mvnw javafx:run` (Mac/Linux) or `.\mvnw.cmd javafx:run` (Windows).
 
-**Windows** (PowerShell or Command Prompt):
+<details>
+<summary><b>No git, or no Java yet?</b></summary>
+
+* **No Java (or older than 17):** install the free **Eclipse Temurin JDK** from [adoptium.net](https://adoptium.net/).
+  On Windows keep the installer's **"Add to PATH"** option selected. Then open a *new* terminal window.
+* **No git:** on this GitHub page click the green **Code** button → **Download ZIP**, and unzip it. Open a terminal in
+  the unzipped folder (the one containing `pom.xml`):
+  * **Windows:** open the folder in File Explorer, click the address bar, type `powershell`, press Enter.
+  * **Mac:** in Terminal type `cd ` (with a space), drag the folder onto the Terminal window, press Enter.
+
+  Then run `sh mvnw javafx:run` (Mac/Linux) or `.\mvnw.cmd javafx:run` (Windows).
+* **`'mvnw.cmd' is not recognized`:** in PowerShell the leading `.\` is required, and you must be inside the folder
+  that contains `pom.xml`.
+* Already have Maven installed? `mvn javafx:run` works too.
+
+</details>
+
+### Build the double-click app yourself
 
 ```bash
-.\mvnw.cmd javafx:run
+./mvnw package -Papp
 ```
 
-**macOS / Linux:**
+(`.\mvnw.cmd package -Papp` on Windows.) This uses the `jpackage` tool that comes with the JDK to build a native app
+with its own Java runtime inside, in `target/dist/`:
 
-```bash
-./mvnw javafx:run
-```
+| OS | Result |
+|---|---|
+| Windows | `target\dist\Pulp Ronin\Pulp Ronin.exe` (keep the whole folder together) |
+| macOS | `target/dist/Pulp Ronin.app` (drag it into Applications) |
+| Linux | `target/dist/Pulp Ronin/bin/Pulp Ronin` |
 
-The first run takes a minute or two and prints a lot of download messages while Maven and JavaFX are fetched
-(only once). Then the game window opens. Later runs start in a few seconds.
+Zip that folder (or `.app`) to share it; the recipient doesn't need Java. Build on the operating system you are
+targeting: a Windows build only runs on Windows. The macOS zips on the release page are built and tested on real Macs
+by the [macOS build workflow](.github/workflows/macos.yml).
 
-> * On Windows the leading `.\` is required in PowerShell.
-> * On macOS/Linux, if you see `permission denied`, run `chmod +x mvnw` once.
-> * Already have Maven installed? `mvn javafx:run` works too.
-
-## Make a double-click app (no terminal needed afterwards)
-
-From the same terminal, run:
-
-```bash
-.\mvnw.cmd package -Papp
-```
-
-(`./mvnw package -Papp` on macOS/Linux). This uses the `jpackage` tool that comes with the JDK to build a native
-app with its own Java runtime bundled inside, in `target/dist/`:
-
-| OS | Result | To launch it |
-|---|---|---|
-| Windows | `target\dist\Pulp Ronin\Pulp Ronin.exe` | Double-click it. For a desktop icon: right-click the `.exe` → **Show more options** → **Send to** → **Desktop (create shortcut)**. |
-| macOS | `target/dist/Pulp Ronin.app` | Drag it into Applications. The first time, right-click → **Open** (the app is not signed by Apple). |
-| Linux | `target/dist/Pulp Ronin/bin/Pulp Ronin` | Run that file. |
-
-The whole `Pulp Ronin` folder (or `.app`) is self-contained: you can zip it and give it to friends, and they can
-play **without installing Java**. Build it on the same operating system your friends use; a Windows build only
-runs on Windows. Keep the whole folder together, because the `.exe` needs the `app` and `runtime` folders next to it.
-
-### Optional: a single runnable jar
-
-`.\mvnw.cmd package` (or `./mvnw package`) also produces `target/app/pulp-ronin-all.jar`, which bundles JavaFX for
-the operating system you built it on. Anyone with Java 17+ can run it with:
-
-```bash
-java -jar target/app/pulp-ronin-all.jar
-```
-
-JavaFX prints a harmless `Unsupported JavaFX configuration` warning when started from a single jar; you can
-ignore it.
+`./mvnw package` also produces `target/app/pulp-ronin-all.jar`, a single jar for the system you built on, runnable with
+`java -jar target/app/pulp-ronin-all.jar` (JavaFX prints a harmless "Unsupported JavaFX configuration" warning).
 
 ---
 
@@ -134,7 +138,7 @@ Fruit is tossed up from the bottom of the board. **Click and drag** to swing you
 | `Q` (while paused) | Quit to the title screen |
 | `1` / `2` | Start Classic / Zen from the title screen |
 | `M` | Sound on/off (remembered between sessions) |
-| `F11` | Full screen |
+| `F11` (Mac: `Ctrl` + `Cmd` + `F`) | Full screen |
 | `F2` | Save a screenshot to `~/Pictures/Pulp Ronin` |
 | `F3` | Show frames per second |
 
@@ -297,10 +301,16 @@ a temporary file, so they never touch your real high scores.
 * **`JAVA_HOME is not defined correctly`** – Set `JAVA_HOME` to your JDK folder (the one containing `bin/java`).
 * **`release version 17 not supported` / `invalid target release`** – Your JDK is older than 17; install a newer
   one.
+* **Mac: `permission denied: ./mvnw`** – Run `sh mvnw javafx:run` instead.
+* **Mac: `Unable to locate a Java Runtime`** – Install Java 17+ from [adoptium.net](https://adoptium.net/), then open a
+  new Terminal window. (Or skip Java entirely and use the one-line download in "Play it in one minute".)
+* **Mac: a popup asks to install "command line developer tools" when you run `git`** – Click **Install** and wait, or
+  use **Download ZIP** instead of git (see "No git, or no Java yet?").
 * **No sound** – Press `M` in case sound was muted. Without an audio output device the game runs silently.
 * **Linux** – JavaFX needs the usual desktop libraries (GTK 3). On a minimal system install `libgtk-3-0`.
 
 ---
 
-*All game code is Java. `mvnw` / `mvnw.cmd` are the standard Maven Wrapper launch scripts generated by Maven, and
-`pom.xml` is the Maven build file.*
+*All game code is Java. `mvnw` / `mvnw.cmd` are the standard Maven Wrapper launch scripts generated by Maven,
+`pom.xml` is the Maven build file, and `.github/workflows/` holds the GitHub Actions configuration that builds the Mac
+app and checks these README instructions on fresh Mac and Windows machines.*

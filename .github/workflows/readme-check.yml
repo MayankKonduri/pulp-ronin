@@ -1,0 +1,157 @@
+# Checks that the README's instructions really work on fresh machines with nothing cached.
+# Each command is read straight out of README.md (so the test can never drift from the docs), run the way a person
+# would paste it, and then the game must open a window and keep running. Screenshots and logs are uploaded.
+#
+# Run it from the Actions tab ("README check" -> "Run workflow"), or with:  gh workflow run readme-check.yml
+name: README check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: repo
+
+      # The oldest Java the README supports.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: "README: Mac one-line download"
+        run: |
+          LINE=$(grep -m1 '^curl -fL -o /tmp/pulp-ronin.zip' repo/README.md)
+          echo "$LINE"
+          cd ~ && zsh -c "$LINE"
+          for i in $(seq 1 120); do pgrep -f "Pulp Ronin.app/Contents/MacOS" >/dev/null && break; sleep 1; done
+          sleep 45
+          pgrep -fl "Pulp Ronin.app/Contents/MacOS"
+          screencapture -x "$GITHUB_WORKSPACE/mac-one-line.png" || true
+          echo "quarantine flag (should be absent): $(xattr -p com.apple.quarantine ~/Applications/'Pulp Ronin.app' 2>&1)"
+          pkill -f "Pulp Ronin.app/Contents/MacOS"
+
+      - name: "README: run from source with git clone"
+        run: |
+          LINE=$(grep -m1 '^git clone .*&& ./mvnw javafx:run$' repo/README.md)
+          echo "$LINE"
+          mkdir -p ~/ta && cd ~/ta
+          zsh -c "$LINE" > "$GITHUB_WORKSPACE/mac-git-clone.log" 2>&1 &
+          for i in $(seq 1 900); do pgrep -f pulpronin.PulpRoninApp >/dev/null && break; sleep 1; done
+          sleep 45
+          pgrep -fl pulpronin.PulpRoninApp
+          screencapture -x "$GITHUB_WORKSPACE/mac-git-clone.png" || true
+          pkill -f pulpronin.PulpRoninApp
+          sleep 3
+          tail -n 5 "$GITHUB_WORKSPACE/mac-git-clone.log"
+
+      - name: "README: run from source with Download ZIP"
+        run: |
+          cd ~ && curl -fsSL -o source.zip "https://github.com/${{ github.repository }}/archive/refs/heads/${{ github.ref_name }}.zip"
+          ditto -x -k source.zip ~/zip-download
+          cd ~/zip-download/*/
+          ls -l mvnw
+          RUN=$(grep -m1 -o 'sh mvnw javafx:run' "$GITHUB_WORKSPACE/repo/README.md")
+          echo "$RUN"
+          zsh -c "$RUN" > "$GITHUB_WORKSPACE/mac-zip.log" 2>&1 &
+          for i in $(seq 1 900); do pgrep -f pulpronin.PulpRoninApp >/dev/null && break; sleep 1; done
+          sleep 45
+          pgrep -fl pulpronin.PulpRoninApp
+          pkill -f pulpronin.PulpRoninApp
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: readme-check-${{ matrix.runner }}
+          path: |
+            *.png
+            *.log
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: repo
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: "README: Windows one-line download"
+        run: |
+          $line = (Select-String -Path repo\README.md -Pattern '^curl\.exe -fL' | Select-Object -First 1).Line
+          $line
+          Invoke-Expression $line
+          $deadline = (Get-Date).AddSeconds(120)
+          do { Start-Sleep 2; $p = Get-Process "Pulp Ronin" -ErrorAction SilentlyContinue | Where-Object MainWindowTitle } until ($p -or (Get-Date) -gt $deadline)
+          if (-not $p) { throw "The game window did not appear" }
+          Start-Sleep 30
+          $p = Get-Process "Pulp Ronin" -ErrorAction SilentlyContinue
+          if (-not $p) { throw "The game closed unexpectedly" }
+          "Window title: " + $p.MainWindowTitle
+          "Start menu shortcut created: " + (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Pulp Ronin.lnk")
+          try {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$env:GITHUB_WORKSPACE\windows-one-line.png")
+          } catch { "Screenshot not available: $_" }
+          Stop-Process -Name "Pulp Ronin"
+
+      - name: "README: run from source with git clone"
+        run: |
+          $line = (Select-String -Path repo\README.md -Pattern '^git clone .*\.\\mvnw\.cmd javafx:run$' | Select-Object -First 1).Line
+          $line
+          New-Item -ItemType Directory C:\ta | Out-Null
+          $proc = Start-Process powershell -ArgumentList "-NoProfile", "-Command", $line -WorkingDirectory C:\ta -RedirectStandardOutput "$env:GITHUB_WORKSPACE\windows-git-clone.log" -PassThru
+          $deadline = (Get-Date).AddMinutes(15)
+          do { Start-Sleep 3; $w = Get-Process java -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq "Pulp Ronin" } until ($w -or (Get-Date) -gt $deadline)
+          if (-not $w) { Get-Content "$env:GITHUB_WORKSPACE\windows-git-clone.log" -Tail 30; throw "The game window did not appear" }
+          Start-Sleep 30
+          $w = Get-Process java -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq "Pulp Ronin"
+          if (-not $w) { throw "The game closed unexpectedly" }
+          "Window title: " + $w.MainWindowTitle
+          $w | Stop-Process -Force
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+
+      - name: "README: run from source with Download ZIP"
+        run: |
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/archive/refs/heads/${{ github.ref_name }}.zip" -OutFile "$env:TEMP\source.zip" -UseBasicParsing
+          Expand-Archive "$env:TEMP\source.zip" C:\zip-download
+          $dir = (Get-ChildItem C:\zip-download -Directory | Select-Object -First 1).FullName
+          $proc = Start-Process powershell -ArgumentList "-NoProfile", "-Command", ".\mvnw.cmd javafx:run" -WorkingDirectory $dir -RedirectStandardOutput "$env:GITHUB_WORKSPACE\windows-zip.log" -PassThru
+          $deadline = (Get-Date).AddMinutes(10)
+          do { Start-Sleep 3; $w = Get-Process java -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq "Pulp Ronin" } until ($w -or (Get-Date) -gt $deadline)
+          if (-not $w) { Get-Content "$env:GITHUB_WORKSPACE\windows-zip.log" -Tail 30; throw "The game window did not appear" }
+          Start-Sleep 30
+          $w = Get-Process java -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -eq "Pulp Ronin"
+          if (-not $w) { throw "The game closed unexpectedly" }
+          "Window title: " + $w.MainWindowTitle
+          $w | Stop-Process -Force
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: readme-check-windows
+          path: |
+            *.png
+            *.log
