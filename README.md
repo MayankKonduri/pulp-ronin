@@ -30,6 +30,9 @@ curl -fL -o /tmp/pulp-ronin.zip "https://github.com/MayankKonduri/Pulp-Ronin-The
 
 The game window opens. To play again later, press `Cmd` + `Space` and type **Pulp Ronin**.
 
+> If macOS asks whether Pulp Ronin may access the microphone, click **Don't Allow**. The game never records anything;
+> macOS shows that prompt for some apps that play sound. The game keeps running either way.
+
 ### Windows 10 / 11
 
 1. Open **PowerShell**: press the `Start` key, type `PowerShell`, press `Enter`.
