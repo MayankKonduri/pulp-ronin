@@ -15,12 +15,12 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * reverb gives everything a sense of space, and a soft clipper keeps loud moments (explosions!) from
  * distorting. If no audio device is available the engine silently disables itself.
  */
-public final class AudioEngine {
+public final class AudioEngine implements AudioOutput {
     public static final int RATE = 44100;
     private static final int BLOCK = 512;
 
     /** A playing sound. Gain can be changed while it plays (used for the looping fuse hiss). */
-    public static final class Voice {
+    public static final class Voice implements AudioOutput.Loop {
         final float[] data;
         final double step;
         final float panL, panR, send;
@@ -44,10 +44,12 @@ public final class AudioEngine {
             this.current = loop ? 0 : (float) gain;
         }
 
+        @Override
         public void setGain(double g) {
             gain = (float) g;
         }
 
+        @Override
         public void stop() {
             stopped = true;
         }
@@ -64,6 +66,7 @@ public final class AudioEngine {
     private float masterNow;
 
     /** Opens the audio device and starts the mixing thread. Returns false if audio is unavailable. */
+    @Override
     public boolean start() {
         try {
             AudioFormat fmt = new AudioFormat(RATE, 16, 2, true, false);
@@ -82,10 +85,12 @@ public final class AudioEngine {
         return true;
     }
 
+    @Override
     public boolean isAvailable() {
         return line != null;
     }
 
+    @Override
     public void shutdown() {
         running = false;
         if (line != null) {
@@ -98,10 +103,12 @@ public final class AudioEngine {
         }
     }
 
+    @Override
     public void setMuted(boolean m) {
         muted = m;
     }
 
+    @Override
     public boolean isMuted() {
         return muted;
     }
@@ -118,6 +125,16 @@ public final class AudioEngine {
         Voice v = new Voice(data, gain, pan, rate, send, (int) (delay * RATE), loop);
         if (line != null) incoming.add(v);
         return v;
+    }
+
+    @Override
+    public void play(float[] data, double gain, double pan, double rate, double send, double delay) {
+        play(data, gain, pan, rate, send, delay, false);
+    }
+
+    @Override
+    public Loop loop(float[] data, double gain) {
+        return play(data, gain, 0, 1, 0.05, 0, true);
     }
 
     private void run() {
@@ -186,54 +203,5 @@ public final class AudioEngine {
         if (x < -3) x = -3;
         float y = x * (27 + x * x) / (27 + 9 * x * x);
         return (int) (y * 32000);
-    }
-
-    /** Compact Freeverb-style reverb: parallel damped comb filters followed by series all-pass filters. */
-    private static final class Reverb {
-        private final float[][] combL = {new float[1116], new float[1188], new float[1277], new float[1356]};
-        private final float[][] combR = {new float[1139], new float[1211], new float[1300], new float[1379]};
-        private final int[] ciL = new int[4], ciR = new int[4];
-        private final float[] fsL = new float[4], fsR = new float[4];
-        private final float[][] apL = {new float[556], new float[441]};
-        private final float[][] apR = {new float[579], new float[464]};
-        private final int[] aiL = new int[2], aiR = new int[2];
-        private static final float FEEDBACK = 0.83f, DAMP = 0.32f, WET = 0.34f;
-
-        void process(float[] in, float[] l, float[] r, int n) {
-            for (int i = 0; i < n; i++) {
-                float x = in[i] * 0.18f;
-                float ol = 0, or = 0;
-                for (int c = 0; c < 4; c++) {
-                    float[] b = combL[c];
-                    float y = b[ciL[c]];
-                    fsL[c] = y * (1 - DAMP) + fsL[c] * DAMP;
-                    b[ciL[c]] = x + fsL[c] * FEEDBACK;
-                    if (++ciL[c] >= b.length) ciL[c] = 0;
-                    ol += y;
-                    b = combR[c];
-                    y = b[ciR[c]];
-                    fsR[c] = y * (1 - DAMP) + fsR[c] * DAMP;
-                    b[ciR[c]] = x + fsR[c] * FEEDBACK;
-                    if (++ciR[c] >= b.length) ciR[c] = 0;
-                    or += y;
-                }
-                for (int a = 0; a < 2; a++) {
-                    float[] b = apL[a];
-                    float bo = b[aiL[a]];
-                    float o = -ol + bo;
-                    b[aiL[a]] = ol + bo * 0.5f;
-                    if (++aiL[a] >= b.length) aiL[a] = 0;
-                    ol = o;
-                    b = apR[a];
-                    bo = b[aiR[a]];
-                    o = -or + bo;
-                    b[aiR[a]] = or + bo * 0.5f;
-                    if (++aiR[a] >= b.length) aiR[a] = 0;
-                    or = o;
-                }
-                l[i] += ol * WET;
-                r[i] += or * WET;
-            }
-        }
     }
 }

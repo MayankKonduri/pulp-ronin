@@ -48,6 +48,7 @@ public final class CaptureMode {
     public void start() {
         Rng.seed(42);
         World.clock = () -> t;
+        System.out.println("audio: " + game.world().assets.audio.describe());
         spriteSheet();
         new AnimationTimer() {
             @Override

@@ -10,16 +10,36 @@ import pulpronin.util.Rng;
  * sound to where it happened on screen, and decides how much reverb it gets.
  */
 public final class GameAudio {
-    private final AudioEngine engine = new AudioEngine();
+    /** macOS uses JavaFX clips (no microphone prompt); -Dpulpronin.audio=fx forces that path elsewhere for testing. */
+    private static final boolean USE_CLIPS = System.getProperty("os.name", "").toLowerCase().contains("mac")
+            || "fx".equals(System.getProperty("pulpronin.audio"));
+
+    private final AudioOutput engine = USE_CLIPS ? new FxClipOutput() : new AudioEngine();
     private SoundBank bank;
-    private AudioEngine.Voice fuseVoice;
+    private AudioOutput.Loop fuseVoice;
     private double swooshCooldown;
     private double ambientTimer = 1.5;
     private int lastNote = 4;
 
-    /** Synthesises all sounds (call off the UI thread; it takes a moment). */
+    /** Synthesises all sounds and hands them to the audio back end (call off the UI thread; it takes a moment). */
     public void prepare() {
         bank = new SoundBank();
+        // Each sound with the reverb amount it is played with (back ends without live reverb bake it in).
+        for (float[] s : bank.swooshes) engine.prepare(s, 0.12);
+        for (float[] s : bank.slices) engine.prepare(s, 0.1);
+        for (float[] s : bank.koto) engine.prepare(s, 0.55);
+        engine.prepare(bank.fuse, 0);
+        engine.prepare(bank.bombToss, 0.1);
+        engine.prepare(bank.explosion, 0.45);
+        engine.prepare(bank.tension, 0.3);
+        engine.prepare(bank.launch, 0.05);
+        engine.prepare(bank.chime, 0.45);
+        engine.prepare(bank.lifeLost, 0.2);
+        engine.prepare(bank.gong, 0.55);
+        engine.prepare(bank.taiko, 0.35);
+        engine.prepare(bank.frost, 0.6);
+        engine.prepare(bank.coin, 0.5);
+        engine.prepare(bank.tick, 0);
     }
 
     public void start() {
@@ -38,6 +58,11 @@ public final class GameAudio {
         engine.setMuted(muted);
     }
 
+    /** Short description of the active sound back end, for diagnostics. */
+    public String describe() {
+        return engine.getClass().getSimpleName() + (engine.isAvailable() ? " (sound on)" : " (no sound device)");
+    }
+
     private boolean ready() {
         return bank != null && engine.isAvailable();
     }
@@ -47,7 +72,7 @@ public final class GameAudio {
     }
 
     private void play(float[] s, double gain, double pan, double rate, double send, double delay) {
-        if (ready()) engine.play(s, gain, pan, rate, send, delay, false);
+        if (ready()) engine.play(s, gain, pan, rate, send, delay);
     }
 
     public void update(double realDt) {
@@ -80,8 +105,9 @@ public final class GameAudio {
     public void fuse(boolean active, double loudness) {
         if (!ready()) return;
         if (active) {
-            if (fuseVoice == null) fuseVoice = engine.play(bank.fuse, 0, 0, 1, 0.05, 0, true);
-            fuseVoice.setGain(0.32 * Math.min(1.5, loudness));
+            double gain = 0.32 * Math.min(1.5, loudness);
+            if (fuseVoice == null) fuseVoice = engine.loop(bank.fuse, gain);
+            fuseVoice.setGain(gain);
         } else if (fuseVoice != null) {
             fuseVoice.stop();
             fuseVoice = null;

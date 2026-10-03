@@ -69,6 +69,15 @@ jobs:
           ls shots
           test -f shots/07-results.png
 
+      - name: Launch normally and screenshot (catches unexpected permission prompts)
+        timeout-minutes: 5
+        run: |
+          open "play/Pulp Ronin.app"
+          sleep 40
+          screencapture -x normal-launch.png || true
+          pgrep -fl "Pulp Ronin.app/Contents/MacOS"
+          pkill -f "Pulp Ronin.app/Contents/MacOS"
+
       - name: Frame-rate benchmark (for information only)
         continue-on-error: true
         timeout-minutes: 5
@@ -82,6 +91,7 @@ jobs:
             ${{ env.ZIP }}
             shots/
             icon-check.png
+            normal-launch.png
 
       - name: Attach the zip to the release
         if: inputs.release_tag != ''
